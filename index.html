@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DompetKu Mahasiswa</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- ===================== HALAMAN AWAL (PROFIL PERTAMA) ===================== -->
+  <div id="onboarding" class="onboarding" hidden>
+    <div class="onboarding-kartu">
+      <div class="logo logo-besar">Rp</div>
+      <h1>Selamat datang di DompetKu!</h1>
+      <p class="teks-redup">Isi profil singkat dulu, lalu mulai catat uang sakumu.</p>
+      <form id="form-onboarding" class="form-grid" novalidate>
+        <label class="kolom-penuh">Nama lengkap
+          <input name="nama" type="text" placeholder="contoh: Nur Aisyah" required>
+        </label>
+        <label>NIM
+          <input name="nim" type="text" placeholder="contoh: 2311500123" required>
+        </label>
+        <label>Semester
+          <select name="semester"></select>
+        </label>
+        <label class="kolom-penuh">Program studi
+          <input name="prodi" type="text" value="Teknik Informatika">
+        </label>
+        <label>Uang saku awal
+          <span class="input-rp"><span>Rp</span><input name="uangSaku" type="text" inputmode="numeric" value="1.500.000" data-rupiah></span>
+        </label>
+        <label>Batas pengeluaran / bulan
+          <span class="input-rp"><span>Rp</span><input name="batas" type="text" inputmode="numeric" value="1.200.000" data-rupiah></span>
+        </label>
+        <p class="pesan-error kolom-penuh" data-error></p>
+        <button type="submit" class="btn btn-utama kolom-penuh">Mulai mencatat</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ============================ APLIKASI UTAMA ============================ -->
+  <div id="app" class="app" hidden>
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="logo">Rp</div>
+        <div><b>DompetKu</b><small>Mahasiswa</small></div>
+      </div>
+      <nav class="menu">
+        <button class="menu-item aktif" data-halaman="dashboard">
+          <svg viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>
+          <span>Dashboard</span>
+        </button>
+        <button class="menu-item" data-halaman="transaksi">
+          <svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg>
+          <span>Transaksi</span>
+        </button>
+        <button class="menu-item" data-halaman="laporan">
+          <svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
+          <span>Laporan</span>
+        </button>
+        <button class="menu-item" data-halaman="profil">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>
+          <span>Profil</span>
+        </button>
+      </nav>
+      <div class="sidebar-profil">
+        <div class="avatar" id="sidebar-avatar">?</div>
+        <div><b id="sidebar-nama">-</b><small id="sidebar-nim">-</small></div>
+      </div>
+    </aside>
+
+    <main class="konten">
+      <header class="topbar">
+        <div>
+          <h1 id="judul-halaman">Dashboard</h1>
+          <p id="sub-halaman" class="teks-redup"></p>
+        </div>
+        <button class="btn btn-utama" id="btn-tambah">
+          <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg> Catat transaksi
+        </button>
+      </header>
+
+      <!-- ------------------------------ DASHBOARD ------------------------------ -->
+      <section id="halaman-dashboard" class="halaman">
+        <div id="banner-batas" class="banner" hidden></div>
+        <div class="grid-kartu">
+          <div class="kartu kartu-saldo">
+            <span class="label-kartu">Saldo sekarang</span>
+            <strong id="d-saldo">Rp 0</strong>
+            <small id="d-jatah"></small>
+          </div>
+          <div class="kartu">
+            <span class="label-kartu">Pemasukan bulan ini</span>
+            <strong id="d-masuk" class="teks-hijau">Rp 0</strong>
+            <small id="d-masuk-sub"></small>
+          </div>
+          <div class="kartu">
+            <span class="label-kartu">Pengeluaran bulan ini</span>
+            <strong id="d-keluar" class="teks-merah">Rp 0</strong>
+            <small id="d-keluar-sub"></small>
+          </div>
+          <div class="kartu kartu-batas">
+            <span class="label-kartu">Batas bulanan</span>
+            <strong id="d-persen">0%</strong>
+            <div class="bar"><div class="bar-isi" id="d-bar"></div></div>
+            <small id="d-batas-sub"></small>
+          </div>
+        </div>
+
+        <div class="grid-dua">
+          <div class="kartu">
+            <div class="kepala-kartu">
+              <h2>Transaksi terbaru</h2>
+              <button class="link" data-buka="transaksi">Lihat semua</button>
+            </div>
+            <ul id="d-terbaru" class="daftar-transaksi"></ul>
+          </div>
+          <div class="kartu">
+            <div class="kepala-kartu">
+              <h2>Pengeluaran per kategori</h2>
+              <span class="teks-redup" id="d-bulan"></span>
+            </div>
+            <div class="donat-wadah">
+              <canvas id="d-donat" class="kanvas-donat"></canvas>
+              <ul id="d-legenda" class="legenda"></ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ------------------------------ TRANSAKSI ------------------------------ -->
+      <section id="halaman-transaksi" class="halaman" hidden>
+        <div class="kartu">
+          <div class="toolbar">
+            <label class="cari">
+              <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+              <input id="t-cari" type="search" placeholder="Cari keterangan atau kategori">
+            </label>
+            <select id="t-jenis">
+              <option value="Semua">Semua jenis</option>
+              <option value="Pemasukan">Pemasukan</option>
+              <option value="Pengeluaran">Pengeluaran</option>
+            </select>
+            <select id="t-bulan"></select>
+          </div>
+          <div class="tabel-wadah">
+            <table class="tabel">
+              <thead>
+                <tr><th>Tanggal</th><th>Keterangan</th><th>Jenis</th><th>Status</th><th class="kanan">Nominal</th><th class="kanan">Aksi</th></tr>
+              </thead>
+              <tbody id="t-isi"></tbody>
+            </table>
+          </div>
+          <div id="t-kosong" class="kosong" hidden>
+            <div class="logo logo-redup">Rp</div>
+            <p>Belum ada transaksi yang cocok.</p>
+          </div>
+          <p class="teks-redup ringkas" id="t-ringkas"></p>
+        </div>
+      </section>
+
+      <!-- ------------------------------ LAPORAN ------------------------------ -->
+      <section id="halaman-laporan" class="halaman" hidden>
+        <div class="toolbar toolbar-laporan">
+          <label>Bulan <select id="l-bulan"></select></label>
+        </div>
+        <div class="grid-kartu tiga">
+          <div class="kartu"><span class="label-kartu">Pemasukan</span><strong id="l-masuk" class="teks-hijau">Rp 0</strong></div>
+          <div class="kartu"><span class="label-kartu">Pengeluaran</span><strong id="l-keluar" class="teks-merah">Rp 0</strong></div>
+          <div class="kartu"><span class="label-kartu">Selisih</span><strong id="l-selisih">Rp 0</strong></div>
+        </div>
+        <div class="kartu">
+          <div class="kepala-kartu"><h2>Pengeluaran harian</h2><span class="teks-redup" id="l-rata"></span></div>
+          <canvas id="l-batang" class="kanvas-batang"></canvas>
+        </div>
+        <div class="grid-dua">
+          <div class="kartu">
+            <div class="kepala-kartu"><h2>Per kategori</h2></div>
+            <div class="donat-wadah">
+              <canvas id="l-donat" class="kanvas-donat"></canvas>
+              <ul id="l-legenda" class="legenda"></ul>
+            </div>
+          </div>
+          <div class="kartu">
+            <div class="kepala-kartu"><h2>Kebutuhan vs keinginan</h2></div>
+            <div class="split-bar"><div id="l-split-butuh"></div><div id="l-split-ingin"></div></div>
+            <div class="split-label">
+              <span><i class="titik titik-butuh"></i>Kebutuhan <b id="l-butuh">Rp 0</b></span>
+              <span><i class="titik titik-ingin"></i>Keinginan <b id="l-ingin">Rp 0</b></span>
+            </div>
+            <p class="tips" id="l-tips"></p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ------------------------------ PROFIL ------------------------------ -->
+      <section id="halaman-profil" class="halaman" hidden>
+        <div class="grid-dua">
+          <div class="kartu">
+            <div class="kepala-kartu"><h2>Profil mahasiswa</h2></div>
+            <form id="form-profil" class="form-grid" novalidate>
+              <label class="kolom-penuh">Nama lengkap<input name="nama" type="text"></label>
+              <label>NIM<input name="nim" type="text"></label>
+              <label>Semester<select name="semester"></select></label>
+              <label class="kolom-penuh">Program studi<input name="prodi" type="text"></label>
+              <label class="kolom-penuh">Batas pengeluaran / bulan
+                <span class="input-rp"><span>Rp</span><input name="batas" type="text" inputmode="numeric" data-rupiah></span>
+              </label>
+              <p class="pesan-error kolom-penuh" data-error></p>
+              <button type="submit" class="btn btn-utama kolom-penuh">Simpan profil</button>
+            </form>
+          </div>
+          <div class="kartu">
+            <div class="kepala-kartu"><h2>Data</h2></div>
+            <p class="teks-redup">Semua data tersimpan otomatis di browser ini.</p>
+            <ul class="info-data">
+              <li><span>Jumlah transaksi</span><b id="p-jumlah">0</b></li>
+              <li><span>Transaksi pertama</span><b id="p-pertama">-</b></li>
+            </ul>
+            <div class="tombol-data">
+              <button class="btn btn-kuning" id="btn-contoh">Isi data contoh</button>
+              <button class="btn btn-bahaya" id="btn-reset">Hapus semua data</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ============================ MODAL TRANSAKSI ============================ -->
+  <div id="modal-transaksi" class="modal" hidden>
+    <div class="modal-kartu">
+      <h2 id="modal-judul">Catat transaksi</h2>
+      <form id="form-transaksi" class="form-grid" novalidate>
+        <div class="segmen kolom-penuh" id="segmen-jenis">
+          <button type="button" data-jenis="Pengeluaran" class="aktif">Pengeluaran</button>
+          <button type="button" data-jenis="Pemasukan">Pemasukan</button>
+        </div>
+        <label class="kolom-penuh">Nominal
+          <span class="input-rp besar"><span>Rp</span><input name="nominal" type="text" inputmode="numeric" placeholder="0" data-rupiah></span>
+        </label>
+        <label>Kategori<select name="kategori"></select></label>
+        <label>Tanggal<input name="tanggal" type="date"></label>
+        <label class="kolom-penuh">Keterangan<input name="keterangan" type="text" placeholder="contoh: Nasi ayam kantin"></label>
+        <label class="centang kolom-penuh"><input name="khusus" type="checkbox"><span id="label-khusus">Kebutuhan pokok (bukan keinginan)</span></label>
+        <p class="pesan-error kolom-penuh" data-error></p>
+        <div class="aksi-modal kolom-penuh">
+          <button type="button" class="btn btn-lembut" data-tutup>Batal</button>
+          <button type="submit" class="btn btn-utama">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ============================ MODAL KONFIRMASI ============================ -->
+  <div id="modal-konfirmasi" class="modal" hidden>
+    <div class="modal-kartu kecil">
+      <h2 id="konfirmasi-judul">Yakin?</h2>
+      <p id="konfirmasi-pesan" class="teks-redup"></p>
+      <div class="aksi-modal">
+        <button type="button" class="btn btn-lembut" id="konfirmasi-batal">Batal</button>
+        <button type="button" class="btn btn-utama" id="konfirmasi-ya">Ya</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast-wadah" class="toast-wadah"></div>
+
+  <!-- Urutan penting: util -> model (induk sebelum anak) -> tampilan -> main -->
+  <script src="js/util/Formatter.js"></script>
+  <script src="js/util/LifeCycleLogger.js"></script>
+  <script src="js/model/Orang.js"></script>
+  <script src="js/model/Mahasiswa.js"></script>
+  <script src="js/model/Transaksi.js"></script>
+  <script src="js/model/Pemasukan.js"></script>
+  <script src="js/model/Pengeluaran.js"></script>
+  <script src="js/model/DompetMahasiswa.js"></script>
+  <script src="js/util/Penyimpanan.js"></script>
+  <script src="js/ui/Grafik.js"></script>
+  <script src="js/ui/AplikasiDompet.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
